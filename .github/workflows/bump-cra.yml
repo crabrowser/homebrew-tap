@@ -27,13 +27,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="$(gh release view --repo VictorKildahl/cra --json tagName --jq .tagName)"
+          tag="$(gh release view --repo crabrowser/cra --json tagName --jq .tagName)"
           version="${tag#v}"
           current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/cra.rb)"
           [ -n "$current" ] || { echo "No version line in Casks/cra.rb" >&2; exit 1; }
           if [ "$version" = "$current" ]; then echo "Up to date at $current"; exit 0; fi
 
-          gh release download "$tag" --repo VictorKildahl/cra --pattern SHA256SUMS.txt --output sums.txt
+          gh release download "$tag" --repo crabrowser/cra --pattern SHA256SUMS.txt --output sums.txt
           arm="$(awk '$2 == "Cra.dmg" { print $1 }' sums.txt)"
           intel="$(awk '$2 == "Cra-Intel.dmg" { print $1 }' sums.txt)"
           rm sums.txt
